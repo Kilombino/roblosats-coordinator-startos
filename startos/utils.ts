@@ -83,9 +83,11 @@ export const roblosatsEnv = {
   STRFRY_HOST: '127.0.0.1',
   STRFRY_PORT: String(ports.relay),
   NETWORK: 'mainnet',
-  // Price of Bitcoin (BLAKE2b): NonKYC and Neoxa, through mempool.kilombino.com (they block Tor).
+  // Price of Bitcoin (BLAKE2b): NonKYC (its BTCB2/USDT and BTCB2/BTC books), through
+  // mempool.kilombino.com (it blocks Tor). Neoxa is shutting down, so NonKYC is the only venue
+  // and BTCB2_MIN_VENUES=1 (with 2 the price would freeze for an hour on every start).
   MARKET_PRICE_APIS: 'https://mempool.kilombino.com/nonkyc-ticker',
-  NEOXA_TICKER_URL: 'https://mempool.kilombino.com/neoxa-ticker',
+  BTCB2_MIN_VENUES: '1',
   MEMPOOL_FEES_URL: 'https://mempool.kilombino.com',
   BTCB2_FALLBACK_USD: '300',
   I2P_ALIAS: '',

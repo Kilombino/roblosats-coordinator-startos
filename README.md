@@ -83,7 +83,9 @@ Mounted read-only from dependencies: Lightning Fork's `main` at `/lnd`, Knots (B
 `MAX_SWAP_AMOUNT=6000000`, `DEVFUND=0.1` (Kilobot: 0, it is the maintainer's own node),
 `ADMIN_TIME_ZONE=UTC`. The fixed environment (timelocks, rewards limits, price sources, swap fees)
 is `roblosatsEnv` in `startos/utils.ts`, equal to Kilobot's except `BTCB2_FALLBACK_USD` (used only
-before any price was fetched).
+before any price was fetched). The BTCB2 price comes from NonKYC alone (its BTCB2/USDT and BTCB2/BTC
+books, through mempool.kilombino.com), with `BTCB2_MIN_VENUES=1`; it still moves at most
+`BTCB2_MAX_STEP` (5%) per refresh.
 
 ## Dependencies
 
