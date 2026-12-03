@@ -14,11 +14,11 @@ export const manifest = setupManifest({
   // db: PostgreSQL. relay: the Nostr relay's events (rebuilt from the federation).
   volumes: ['main', 'db', 'relay'],
   images: {
-    // The same images, by the same digests, as the Umbrel app 0.9.17.
+    // The same images, by the same digests, as the Umbrel app 0.9.17.2.
     roblosats: {
       source: {
         dockerTag:
-          'ghcr.io/kilombino/roblosats-coordinator:0.9.17@sha256:14cee5efc28ae1f8ec5f759f6b72ac65378a9a6b466bfeb0bf9cf2bb3c075f4c',
+          'ghcr.io/kilombino/roblosats-coordinator:0.9.17-1@sha256:f9f03dbfe818cdfe83b9da77fa1572ee6f4ee134b2e48b6f4e0b4f11a9e6aec9',
       },
       arch: ['x86_64', 'aarch64'],
     },

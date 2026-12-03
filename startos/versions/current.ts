@@ -1,22 +1,22 @@
 import { VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '0.9.17:1',
+  version: '0.9.17:2',
   releaseNotes: {
     en_US:
-      'Price from NonKYC only: Neoxa is shutting down, so the coordinator no longer asks it. NonKYC (its BTCB2/USDT and BTCB2/BTC books) is now the single price venue, still limited to a 5% move per refresh. Same Roblosats 0.9.17 as before (signed actions, GHSA-22q8-9ghc-jg3h; migration 0076).',
+      'Roblosats 0.9.17-1 (server only): signed messages are checked over UTF-8, as the apps sign them. Before, a dispute statement with an accented letter (á, ñ, à, ç...) was refused with error 1048 although its signature was valid, and an emoji or another character outside Latin-1 made the request fail. No migrations: going back to 0.9.17:1 is safe.',
     es_ES:
-      'Precio solo de NonKYC: Neoxa cierra, así que el coordinador ya no le pregunta. NonKYC (sus libros BTCB2/USDT y BTCB2/BTC) es ahora la única fuente de precio, que sigue sin poder moverse más de un 5 % por actualización. Mismo Roblosats 0.9.17 que antes (acciones firmadas, GHSA-22q8-9ghc-jg3h; migración 0076).',
+      'Roblosats 0.9.17-1 (solo servidor): los mensajes firmados se comprueban en UTF-8, como los firman las apps. Antes, una declaración de disputa con una letra acentuada (á, ñ, à, ç...) se rechazaba con el error 1048 aunque la firma fuera válida, y un emoji u otro carácter fuera de Latin-1 hacía fallar la petición. Sin migraciones: volver a 0.9.17:1 es seguro.',
     de_DE:
-      'Preis nur noch von NonKYC: Neoxa wird eingestellt. NonKYC (BTCB2/USDT und BTCB2/BTC) ist die einzige Preisquelle, weiterhin höchstens 5 % Änderung pro Aktualisierung. Sonst unverändert Roblosats 0.9.17.',
+      'Roblosats 0.9.17-1 (nur Server): signierte Nachrichten werden als UTF-8 geprüft. Vorher wurden Aussagen mit Akzenten (á, ñ, ç...) mit Fehler 1048 abgelehnt, Emojis ließen die Anfrage scheitern. Keine Migrationen; Zurück zu 0.9.17:1 ist sicher.',
     pl_PL:
-      'Cena tylko z NonKYC: Neoxa kończy działalność. NonKYC (BTCB2/USDT i BTCB2/BTC) jest jedynym źródłem ceny, nadal z limitem 5% zmiany na odświeżenie. Poza tym bez zmian Roblosats 0.9.17.',
+      'Roblosats 0.9.17-1 (tylko serwer): podpisane wiadomości są sprawdzane jako UTF-8. Wcześniej oświadczenia ze znakami akcentowanymi (á, ñ, ç...) były odrzucane z błędem 1048, a emoji powodowały błąd żądania. Bez migracji; powrót do 0.9.17:1 jest bezpieczny.',
     fr_FR:
-      'Prix depuis NonKYC uniquement : Neoxa ferme. NonKYC (BTCB2/USDT et BTCB2/BTC) est la seule source de prix, toujours limitée à 5 % de variation par actualisation. Sinon, Roblosats 0.9.17 inchangé.',
+      "Roblosats 0.9.17-1 (serveur uniquement) : les messages signés sont vérifiés en UTF-8. Avant, une déclaration avec un accent (á, ñ, ç...) était refusée avec l'erreur 1048 et un emoji faisait échouer la requête. Aucune migration ; revenir à 0.9.17:1 est sûr.",
   },
   migrations: {
     up: async () => {},
-    // 0076 only adds two nullable columns: 0.9.16 runs on the same database
+    // no migrations: 0.9.17:1 runs on the same database
     down: async () => {},
   },
 })
