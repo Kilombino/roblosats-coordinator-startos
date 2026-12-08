@@ -15,7 +15,7 @@ Running a coordinator means solving disputes and keeping your Lightning node hea
 
 ## Getting set up
 
-1. Install a Bitcoin node on the BLAKE2b chain, **any Bitcoin Knots 29.4.3 or later**: **Bitcoin Knots (BLAKE2b) Companion** from Paul's registry (`https://start9.paulscode.com`), or **Bitcoin Knots** (package `bitcoind`, version 29.4.3 or later) from the mempool.guide or Kilombino registries. Bitcoin Core does not follow the BLAKE2b chain and is not accepted. Run the **Bitcoin Node** action to choose which one this service uses (Knots (BLAKE2b) Companion by default); only the chosen one is required.
+1. Install a Bitcoin node on the BLAKE2b chain, **any Bitcoin Knots 29.4.3 or later**: **Bitcoin Knots (BLAKE2b) Companion** from Paul's registry (`https://start9.paulscode.com`), or **Bitcoin Knots** (package `bitcoind`, version 29.4.3 or later) from the mempool.guide or Kilombino registries. Bitcoin Core does not follow the BLAKE2b chain and is not accepted. The coordinator uses the one installed (the Companion if both are), and keeps using the node it runs on while that stays installed; only that one is required. To force one, run the **Bitcoin Node** action.
 2. Install **Lightning Fork** from Paul's registry; in Lightning Fork, select the node and create the wallet.
 3. Open channels in Lightning Fork: inbound liquidity to receive bonds and escrows, outbound to pay buyers, each above your largest order.
 4. Start Roblosats Coordinator and run **Admin credentials**. Open the **Coordinator** interface and log in. The first start creates the onion and the database and takes a few minutes; the page says what it is waiting for.

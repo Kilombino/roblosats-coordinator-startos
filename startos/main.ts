@@ -1,7 +1,7 @@
 import { T } from '@start9labs/start-sdk'
 import { mkdir } from 'fs/promises'
 import { secretsEnv } from './fileModels/secrets.env'
-import { chosenNode } from './fileModels/store.json'
+import { chosenNode, storeJson } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
 import { current } from './versions/current'
@@ -45,9 +45,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
   // Lightning Fork's gRPC on StartOS's bridge: null until its wallet is unlocked; main runs
   // again when it appears, and run.sh waits meanwhile. LND's certificate names the address.
   const lndGrpc = (await lndGrpcBridge(effects)) ?? ''
-  // The Bitcoin node the Bitcoin Node action chose (Knots (BLAKE2b) Companion by default): its RPC
-  // on the bridge and, below, its 'main' volume for the cookie. main runs again on a switch.
-  const nodeId = await chosenNode(effects)
+  // The Bitcoin node in use (chosenNode: the one installed, or the one the Bitcoin Node action
+  // forced): its RPC on the bridge and, below, its 'main' volume for the cookie. main runs again
+  // on a switch. Recorded as lastNode, which Automatic keeps while it stays acceptable (read once
+  // here, so recording it does not run main again).
+  const nodeId = await chosenNode(effects, { watchLast: false })
+  if ((await storeJson.read((s) => s.lastNode).once()) !== nodeId)
+    await storeJson.merge(effects, { lastNode: nodeId })
   const nodeRpc = (await nodeRpcBridge(effects, nodeId)) ?? ''
 
   const coordinatorMounts = sdk.Mounts.of()

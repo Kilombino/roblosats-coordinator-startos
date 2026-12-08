@@ -1,4 +1,4 @@
-import { T } from '@start9labs/start-sdk'
+import { ExtendedVersion, T, VersionRange } from '@start9labs/start-sdk'
 import { sdk } from './sdk'
 
 /** The StartOS interface: nginx's port 81 (the app's page and the admin panel). */
@@ -28,9 +28,11 @@ export const lfGrpcPort = 10009
 
 /**
  * The Bitcoin nodes the coordinator can use, any Bitcoin Knots 29.4.3 or later on the BLAKE2b chain
- * (the Bitcoin Node action chooses; startos-store.json keeps the choice):
+ * (by default the one installed, see fileModels/store.json.ts; the Bitcoin Node action can force
+ * one):
  * - `knots-blake2b`: Knots (BLAKE2b) Companion (github.com/paulscode/knots-blake2b-startos), the
- *   default and the only node of every install from before 0.9.17:3; RPC host `rpc`, port 18443.
+ *   one preferred when both are installed and the only node of every install from before
+ *   0.9.17:3; RPC host `rpc`, port 18443.
  * - `bitcoind`: Bitcoin Knots under the standard Bitcoin id (Horizon's horizon-btc/knots-startos,
  *   flavor #knots, as on the mempool.guide and Kilombino registries; Kilombino's flavor #kilombino);
  *   RPC host `rpc`, port 8332 (with pruning on, a proxy answers there in front of bitcoind). Bitcoin
@@ -40,7 +42,18 @@ export const lfGrpcPort = 10009
  */
 export const nodeIds = ['knots-blake2b', 'bitcoind'] as const
 export type NodeId = (typeof nodeIds)[number]
+/** The node preferred when both are installed, and required while neither is. */
 export const defaultNodeId: NodeId = 'knots-blake2b'
+/**
+ * The versions accepted of each node (the dependencies' ranges). 29.4.3 is the release that
+ * follows the chain past block 979919. For `bitcoind`, only Knots follows the BLAKE2b chain:
+ * Horizon's flavor #knots from 29.4.3 on, and Kilombino's flavor #kilombino, every release of
+ * which does. Bitcoin Core (`bitcoind` with no flavor) satisfies neither.
+ */
+export const nodeRange: Record<NodeId, string> = {
+  'knots-blake2b': '>=29.4.3:0',
+  bitcoind: '>=#knots:29.4.3:0 || #kilombino',
+}
 export const nodeRpc: Record<NodeId, { hostId: string; port: number }> = {
   'knots-blake2b': { hostId: 'rpc', port: 18443 },
   bitcoind: { hostId: 'rpc', port: 8332 },
@@ -48,6 +61,69 @@ export const nodeRpc: Record<NodeId, { hostId: string; port: number }> = {
 export const nodeTitle: Record<NodeId, string> = {
   'knots-blake2b': 'Bitcoin Knots (BLAKE2b) Companion',
   bitcoind: 'Bitcoin Knots',
+}
+
+/**
+ * The Bitcoin Node setting: `auto` (the default since 0.9.17:4) uses the node installed, or a node
+ * forced by the Bitcoin Node action.
+ */
+export const nodePrefs = ['auto', ...nodeIds] as const
+export type NodePref = (typeof nodePrefs)[number]
+
+/**
+ * What is installed under a node's id:
+ * - `none`: nothing.
+ * - `ok`: a version in the node's range (nodeRange), as the dependency requires.
+ * - `outdated`: the right node, too old (a Knots before 29.4.3): updating it is the fix.
+ * - `other`: another node under the same id (Bitcoin Core as `bitcoind`), never acceptable.
+ */
+export type NodeState = 'none' | 'ok' | 'outdated' | 'other'
+
+/** A node's state from its manifest's version and `satisfies` (null: not installed). */
+export function nodeState(
+  id: NodeId,
+  installed: { version: string; satisfies?: string[] } | null,
+): NodeState {
+  if (!installed) return 'none'
+  try {
+    const versions = [installed.version, ...(installed.satisfies ?? [])].map(
+      (v) => ExtendedVersion.parse(v),
+    )
+    // As StartOS checks a dependency (start-core's installedVersionSatisfied).
+    if (VersionRange.parse(nodeRange[id]).satisfiedByRelease(versions))
+      return 'ok'
+  } catch {
+    return 'other'
+  }
+  if (id === 'knots-blake2b') return 'outdated'
+  return /^#(knots|kilombino):/.test(installed.version) ? 'outdated' : 'other'
+}
+
+/**
+ * The node the coordinator uses.
+ * - Forced by the Bitcoin Node action: that one.
+ * - Automatic: the node it last ran with while that is still acceptable (installing the other
+ *   one later never moves a running coordinator, whose on-chain escrow wallet lives on its node);
+ *   otherwise the acceptable one, Knots (BLAKE2b) Companion first when both are. With none
+ *   acceptable, an outdated Knots (so StartOS asks to update it), else the Companion (so StartOS
+ *   asks to install it).
+ */
+export function pickNode(
+  pref: NodePref,
+  last: NodeId | undefined,
+  state: Record<NodeId, NodeState>,
+): NodeId {
+  if (pref !== 'auto') return pref
+  const order: NodeId[] = [
+    ...(last ? [last] : []),
+    defaultNodeId,
+    ...nodeIds.filter((id) => id !== defaultNodeId),
+  ]
+  return (
+    order.find((id) => state[id] === 'ok') ??
+    order.find((id) => state[id] === 'outdated') ??
+    defaultNodeId
+  )
 }
 
 /**

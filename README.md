@@ -93,9 +93,14 @@ books, through mempool.kilombino.com), with `BTCB2_MIN_VENUES=1`; it still moves
   gRPC through the bridge address of its `grpc` host (port 10009), its `tls.cert` and
   `data/chain/bitcoin/mainnet/admin.macaroon`. Until the wallet is unlocked the bridge address is
   null and the coordinator waits; `main` re-runs when it appears.
-- **Bitcoin node**, any Bitcoin Knots 29.4.3 or later on the BLAKE2b chain, chosen by the **Bitcoin Node**
-  action (`main/startos-store.json` `node`; missing = Companion, as every install before 0.9.17:3).
-  Both are optional dependencies and only the chosen one is required:
+- **Bitcoin node**, any Bitcoin Knots 29.4.3 or later on the BLAKE2b chain. `main/startos-store.json`
+  `node` (the **Bitcoin Node** action) is `auto` by default (also when missing): the coordinator uses the
+  node it last ran with (`lastNode`, written by `main`) while that one is still installed in an accepted
+  version, otherwise the accepted one installed, the Companion first if both are. It reads both packages'
+  manifests (`getServiceManifest`, version + `satisfies` against the ranges below), so installing,
+  removing or updating past 29.4.3 re-evaluates it. With neither accepted, it requires an installed but
+  outdated Knots (to be updated), else the Companion. The action can force `knots-blake2b` or `bitcoind`.
+  Both are optional dependencies and only the node in use is required:
   - **Knots (BLAKE2b) Companion** (`knots-blake2b`, `>=29.4.3:0`, running, health `node`; RPC host `rpc`
     port 18443), Paul's registry `https://start9.paulscode.com`.
   - **Bitcoin Knots** (`bitcoind`, `>=#knots:29.4.3:0 || #kilombino`, running, health `bitcoind`; RPC host

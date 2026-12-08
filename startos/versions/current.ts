@@ -1,23 +1,29 @@
 import { VersionInfo } from '@start9labs/start-sdk'
+import { storeJson } from '../fileModels/store.json'
 
 export const current = VersionInfo.of({
-  version: '0.9.17:3',
+  version: '0.9.17:4',
   releaseNotes: {
     en_US:
-      'Any Bitcoin Knots 29.4.3 or later on the BLAKE2b chain can be the Bitcoin node, not only Knots (BLAKE2b) Companion: the new Bitcoin Node action chooses between Knots (BLAKE2b) Companion and Bitcoin Knots under the standard Bitcoin id (bitcoind, as on the mempool.guide and Kilombino registries). Only the chosen node is required, so a server that already runs Bitcoin Knots needs no second node. Bitcoin Core never satisfies it. The page checks that the node is on the BLAKE2b chain and will not switch on-chain escrow on otherwise. An existing install keeps Knots (BLAKE2b) Companion. Same Roblosats 0.9.17-1; going back to 0.9.17:2 is safe (it uses the Companion again).',
+      'The Bitcoin node is detected: by default (Bitcoin Node: Automatic) the coordinator uses whichever Bitcoin Knots 29.4.3 or later on the BLAKE2b chain is installed, Knots (BLAKE2b) Companion or Bitcoin Knots (bitcoind), with no action to run. With both installed it prefers the Companion, and it keeps the node in use while that stays installed. The Bitcoin Node action can still force one, and a node chosen there in 0.9.17:3 stays chosen. Bitcoin Core is never accepted. Same Roblosats 0.9.17-1; going back to 0.9.17:3 keeps the node in use.',
     es_ES:
-      'Cualquier Bitcoin Knots 29.4.3 o posterior en la cadena BLAKE2b puede ser el nodo Bitcoin, no solo Knots (BLAKE2b) Companion: la nueva acción Nodo Bitcoin elige entre Knots (BLAKE2b) Companion y Bitcoin Knots con el id estándar de Bitcoin (bitcoind, como en las tiendas de mempool.guide y de Kilombino). Solo se requiere el nodo elegido, así que un servidor que ya tiene Bitcoin Knots no necesita un segundo nodo. Bitcoin Core nunca vale. La página comprueba que el nodo está en la cadena BLAKE2b y, si no, no deja activar el depósito on-chain. Una instalación existente sigue con Knots (BLAKE2b) Companion. Mismo Roblosats 0.9.17-1; volver a 0.9.17:2 es seguro (vuelve a usar el Companion).',
+      'El nodo Bitcoin se detecta: por defecto (Nodo Bitcoin: Automático) el coordinador usa el Bitcoin Knots 29.4.3 o posterior en la cadena BLAKE2b que esté instalado, Knots (BLAKE2b) Companion o Bitcoin Knots (bitcoind), sin ejecutar ninguna acción. Si están los dos prefiere el Companion, y mantiene el nodo en uso mientras siga instalado. La acción Nodo Bitcoin sigue pudiendo forzar uno, y el que se eligió ahí en 0.9.17:3 se mantiene. Bitcoin Core nunca vale. Mismo Roblosats 0.9.17-1; volver a 0.9.17:3 conserva el nodo en uso.',
     de_DE:
-      'Jedes Bitcoin Knots 29.4.3 oder neuer auf der BLAKE2b-Chain kann der Bitcoin-Node sein, nicht nur Knots (BLAKE2b) Companion: Die neue Aktion Bitcoin-Node wählt zwischen Knots (BLAKE2b) Companion und Bitcoin Knots unter der Standard-Bitcoin-ID (bitcoind). Nur der gewählte Node ist erforderlich. Bitcoin Core wird nie akzeptiert. Bestehende Installationen bleiben beim Companion. Zurück zu 0.9.17:2 ist sicher.',
+      'Der Bitcoin-Node wird erkannt: Standardmäßig (Bitcoin-Node: Automatisch) nutzt der Koordinator das installierte Bitcoin Knots 29.4.3 oder neuer auf der BLAKE2b-Chain, Knots (BLAKE2b) Companion oder Bitcoin Knots (bitcoind), ohne Aktion. Sind beide installiert, bevorzugt er den Companion und bleibt beim genutzten Node, solange er installiert ist. Die Aktion Bitcoin-Node kann weiterhin einen erzwingen; eine Wahl aus 0.9.17:3 bleibt. Bitcoin Core wird nie akzeptiert. Zurück zu 0.9.17:3 behält den genutzten Node.',
     pl_PL:
-      'Węzłem Bitcoin może być dowolny Bitcoin Knots 29.4.3 lub nowszy na łańcuchu BLAKE2b, nie tylko Knots (BLAKE2b) Companion: nowa akcja Węzeł Bitcoin wybiera między Knots (BLAKE2b) Companion a Bitcoin Knots pod standardowym identyfikatorem Bitcoin (bitcoind). Wymagany jest tylko wybrany węzeł. Bitcoin Core nigdy nie jest akceptowany. Istniejące instalacje zostają przy Companion. Powrót do 0.9.17:2 jest bezpieczny.',
+      'Węzeł Bitcoin jest wykrywany: domyślnie (Węzeł Bitcoin: Automatycznie) koordynator używa zainstalowanego Bitcoin Knots 29.4.3 lub nowszego na łańcuchu BLAKE2b, Knots (BLAKE2b) Companion lub Bitcoin Knots (bitcoind), bez uruchamiania akcji. Gdy są oba, wybiera Companion i zostaje przy używanym węźle, dopóki jest zainstalowany. Akcja Węzeł Bitcoin nadal może wymusić jeden; wybór z 0.9.17:3 zostaje. Bitcoin Core nigdy nie jest akceptowany. Powrót do 0.9.17:3 zachowuje używany węzeł.',
     fr_FR:
-      "N'importe quel Bitcoin Knots 29.4.3 ou ultérieur sur la chaîne BLAKE2b peut être le nœud Bitcoin, pas seulement Knots (BLAKE2b) Companion : la nouvelle action Nœud Bitcoin choisit entre Knots (BLAKE2b) Companion et Bitcoin Knots sous l'identifiant Bitcoin standard (bitcoind). Seul le nœud choisi est requis. Bitcoin Core n'est jamais accepté. Une installation existante reste sur le Companion. Revenir à 0.9.17:2 est sûr.",
+      "Le nœud Bitcoin est détecté : par défaut (Nœud Bitcoin : Automatique) le coordinateur utilise le Bitcoin Knots 29.4.3 ou ultérieur sur la chaîne BLAKE2b qui est installé, Knots (BLAKE2b) Companion ou Bitcoin Knots (bitcoind), sans action à lancer. Si les deux le sont, il préfère le Companion et garde le nœud utilisé tant qu'il reste installé. L'action Nœud Bitcoin peut toujours en imposer un ; un choix fait en 0.9.17:3 est conservé. Bitcoin Core n'est jamais accepté. Revenir à 0.9.17:3 garde le nœud utilisé.",
   },
   migrations: {
-    // Nothing to move: without startos-store.json the node is Knots (BLAKE2b) Companion.
+    // Nothing to move: a node chosen in 0.9.17:3 stays forced; without one the setting is
+    // Automatic (missing `node` reads as `auto`).
     up: async () => {},
-    // 0.9.17:2 always uses Knots (BLAKE2b) Companion; startos-store.json stays, unread.
-    down: async () => {},
+    // 0.9.17:3 knows no `auto` (it would read it as the Companion): pin the node in use.
+    down: async ({ effects }) => {
+      const s = await storeJson.read().once()
+      if (s && s.node === 'auto')
+        await storeJson.merge(effects, { node: s.lastNode ?? 'knots-blake2b' })
+    },
   },
 })
