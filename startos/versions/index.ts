@@ -13,6 +13,7 @@ import { v0_9_15_0 } from './v0_9_15_0'
 import { v0_9_16_0 } from './v0_9_16_0'
 import { v0_9_17_0 } from './v0_9_17_0'
 import { v0_9_17_1 } from './v0_9_17_1'
+import { v0_9_17_2 } from './v0_9_17_2'
 import { v0_9_7_0 } from './v0_9_7_0'
 import { v0_9_7_1 } from './v0_9_7_1'
 import { v0_9_8_0 } from './v0_9_8_0'
@@ -22,6 +23,7 @@ import { v0_9_9_1 } from './v0_9_9_1'
 export const versionGraph = VersionGraph.of({
   current,
   other: [
+    v0_9_17_2,
     v0_9_17_1,
     v0_9_17_0,
     v0_9_16_0,

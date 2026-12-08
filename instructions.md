@@ -15,11 +15,12 @@ Running a coordinator means solving disputes and keeping your Lightning node hea
 
 ## Getting set up
 
-1. Install **Bitcoin Knots (BLAKE2b) Companion** and **Lightning Fork** from Paul's registry (`https://start9.paulscode.com`); in Lightning Fork, select the node and create the wallet.
-2. Open channels in Lightning Fork: inbound liquidity to receive bonds and escrows, outbound to pay buyers, each above your largest order.
-3. Start Roblosats Coordinator and run **Admin credentials**. Open the **Coordinator** interface and log in. The first start creates the onion and the database and takes a few minutes; the page says what it is waiting for.
-4. In **Settings**, give your coordinator a name; fees and limits start at the values Kilobot runs with (0.19 % fee, orders of 101,000 to 100,000,000 sats), shown as *Recommended* next to each field. Keep your largest order within what your channels can receive and send. Then restart the service.
-5. Test it: open Roblosats in Tor Browser, add your onion under Coordinators, and buy and sell a small amount with two robots, paying from a wallet on another node.
+1. Install a Bitcoin node on the BLAKE2b chain, **any Bitcoin Knots 29.4.3 or later**: **Bitcoin Knots (BLAKE2b) Companion** from Paul's registry (`https://start9.paulscode.com`), or **Bitcoin Knots** (package `bitcoind`, version 29.4.3 or later) from the mempool.guide or Kilombino registries. Bitcoin Core does not follow the BLAKE2b chain and is not accepted. Run the **Bitcoin Node** action to choose which one this service uses (Knots (BLAKE2b) Companion by default); only the chosen one is required.
+2. Install **Lightning Fork** from Paul's registry; in Lightning Fork, select the node and create the wallet.
+3. Open channels in Lightning Fork: inbound liquidity to receive bonds and escrows, outbound to pay buyers, each above your largest order.
+4. Start Roblosats Coordinator and run **Admin credentials**. Open the **Coordinator** interface and log in. The first start creates the onion and the database and takes a few minutes; the page says what it is waiting for.
+5. In **Settings**, give your coordinator a name; fees and limits start at the values Kilobot runs with (0.19 % fee, orders of 101,000 to 100,000,000 sats), shown as *Recommended* next to each field. Keep your largest order within what your channels can receive and send. Then restart the service.
+6. Test it: open Roblosats in Tor Browser, add your onion under Coordinators, and buy and sell a small amount with two robots, paying from a wallet on another node.
 6. **Backup**: export the encrypted backup file with a passphrase you write down, and keep it off this server.
 7. **Join the federation**: fill in your contact and description, press **Sign with my node**, then **Open the request on GitHub** (or send it on Telegram). The page shows *Waiting* until a Roblosats release includes you, then *Listed in the federation*.
 
@@ -42,7 +43,7 @@ To offer it, in **Settings → On-chain escrow (optional)**:
 
 When you switch it on the first time, the page makes the **escrow secret**: it is kept in this service's `secrets.env`, never shown and never written to the logs. The coordinator's keys of every on-chain escrow and bond are derived from it **and from your coordinator name**. **Back it up**: it is in **Backup → Export** and in StartOS's backups of this service, so export a new backup right after switching on. If it is lost, you can no longer co-sign open escrows (the traders would have to wait for their rescue). Never change the coordinator name, the secret or the rescue timelock while an on-chain order is open; the page refuses to while it sees one.
 
-The coordinator also creates a **watch-only wallet** (`roblosats-coordinator-escrow`, no private keys) on Knots (BLAKE2b) Companion to follow deposit and bond addresses and the mempool; the node needs wallet support. If the status page says the wallet could not be set up, check Knots.
+The coordinator also creates a **watch-only wallet** (`roblosats-coordinator-escrow`, no private keys) on the chosen Bitcoin node to follow deposit and bond addresses and the mempool; the node needs wallet support. If the status page says the wallet could not be set up, check Knots. Switch nodes (Bitcoin Node action) only when no on-chain order or bond is open: the new node's wallet does not follow the old addresses. The page refuses to switch on-chain escrow on while the node is not on the BLAKE2b chain.
 
 ### Actions
 

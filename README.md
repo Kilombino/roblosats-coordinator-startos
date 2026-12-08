@@ -40,7 +40,7 @@ share the tor container's namespace). One subcontainer per daemon:
 | `tor` | roblosats-tor | SOCKS on 127.0.0.1:9050 and the coordinator's hidden service (onion port 80 → nginx 127.0.0.1:80) |
 | `postgres` | postgres | database `roblosats`, 127.0.0.1:5432 |
 | `redis` | redis | 127.0.0.1:6379, no persistence |
-| `node-rpc` | roblosats-coordinator | `assets/node-rpc.py`: 127.0.0.1:8332 → Knots' RPC on the bridge, with the node's current cookie per call |
+| `node-rpc` | roblosats-coordinator | `assets/node-rpc.py`: 127.0.0.1:8332 → the chosen node's RPC on the bridge, with the node's current cookie per call |
 | `robosats` | roblosats-coordinator | gunicorn 127.0.0.1:8000; migrates the database and creates the `admin` superuser |
 | `daphne`, `clean-orders`, `follow-invoices`, `telegram-watcher`, `celery`, `celery-beat` | roblosats-coordinator | as on Umbrel |
 | `panel` | roblosats-coordinator | `assets/panel.py`, the coordinator's page, 127.0.0.1:8090 (`PANEL_PLATFORM=startos`); mounts all of `main` at `/main` |
@@ -62,7 +62,7 @@ gRPC address, reads the node id over gRPC, migrates (main role only; the others 
 | `db` | PostgreSQL's data directory |
 | `relay` | strfry's LMDB |
 
-Mounted read-only from dependencies: Lightning Fork's `main` at `/lnd`, Knots (BLAKE2b) Companion's
+Mounted read-only from dependencies: Lightning Fork's `main` at `/lnd`, the chosen Bitcoin node's
 `main` at `/mnt/bitcoind` (for `.cookie`).
 
 ## File Models
@@ -93,11 +93,19 @@ books, through mempool.kilombino.com), with `BTCB2_MIN_VENUES=1`; it still moves
   gRPC through the bridge address of its `grpc` host (port 10009), its `tls.cert` and
   `data/chain/bitcoin/mainnet/admin.macaroon`. Until the wallet is unlocked the bridge address is
   null and the coordinator waits; `main` re-runs when it appears.
-- **Knots (BLAKE2b) Companion** (`knots-blake2b`, required, running, health `node`): `validateaddress`
-  for on-chain payouts and the block height on the page, via `node-rpc` (cookie auth, so a node restart
+- **Bitcoin node**, any Bitcoin Knots 29.4.3 or later on the BLAKE2b chain, chosen by the **Bitcoin Node**
+  action (`main/startos-store.json` `node`; missing = Companion, as every install before 0.9.17:3).
+  Both are optional dependencies and only the chosen one is required:
+  - **Knots (BLAKE2b) Companion** (`knots-blake2b`, `>=29.4.3:0`, running, health `node`; RPC host `rpc`
+    port 18443), Paul's registry `https://start9.paulscode.com`.
+  - **Bitcoin Knots** (`bitcoind`, `>=#knots:29.4.3:0 || #kilombino`, running, health `bitcoind`; RPC host
+    `rpc` port 8332): Horizon's flavor `#knots` (mempool.guide and Kilombino registries) and Kilombino's
+    flavor `#kilombino`. Bitcoin Core (`bitcoind` with no flavor) satisfies neither.
+  `validateaddress` for on-chain payouts, the block height and the chain check (block 979,920) on the
+  page, and with on-chain escrow its watch-only wallet, via `node-rpc` (cookie auth, so a node restart
   needs no restart here).
 
-Both are on Paul's registry, `https://start9.paulscode.com`.
+Lightning Fork is on Paul's registry.
 
 ## Network Access and Interfaces
 
@@ -158,7 +166,8 @@ The coordinator's page also has **Backup** (`/setup/backup`), the same as on Umb
 - No reset-password action: `ADMIN_PASSWORD` is fixed at install. A password changed in the admin
   panel changes only Django's login.
 - Settings are changed on the coordinator's page only (no StartOS action) and apply on restart.
-- Only Knots (BLAKE2b) Companion is offered as the node (Umbrel also accepts Bitcoin Knots 29.4.3).
+- Switching the Bitcoin node with on-chain escrow on: the watch-only wallet is made again on the new
+  node without the addresses of open escrows and bonds; switch only with none open.
 
 ---
 
@@ -172,9 +181,9 @@ subcontainers: [tor, postgres, redis, node-rpc, robosats, daphne, clean-orders, 
 volumes: { main: 'secrets, onion keys, panel settings, static', db: postgres, relay: strfry }
 file_models: [main/secrets.env]
 startos_managed_env_vars: [SECRET_KEY, POSTGRES_PASSWORD, NOSTR_NSEC, ADMIN_PASSWORD, LND_GRPC_HOST, NODE_RPC_UPSTREAM]
-dependencies: [lightning-fork, knots-blake2b]
+dependencies: [lightning-fork, 'knots-blake2b | bitcoind (#knots >=29.4.3, #kilombino)']
 interfaces: { ui: 'port 81, path /setup/, basic auth admin' }
-actions: [admin-credentials]
+actions: [admin-credentials, bitcoin-node]
 tasks: []
 health_checks: [tor, robosats, nginx, relay]
 ```

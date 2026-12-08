@@ -26,11 +26,44 @@ export const lightningId = 'lightning-fork'
 export const lfGrpcHostId = 'grpc'
 export const lfGrpcPort = 10009
 
-// Knots (BLAKE2b) Companion (github.com/paulscode/knots-blake2b-startos): its RPC host and port
-// are that package's contract with dependents; `.cookie` sits at the root of its 'main' volume.
-export const nodeId = 'knots-blake2b'
-export const knotsRpcHostId = 'rpc'
-export const knotsRpcPort = 18443
+/**
+ * The Bitcoin nodes the coordinator can use, any Bitcoin Knots 29.4.3 or later on the BLAKE2b chain
+ * (the Bitcoin Node action chooses; startos-store.json keeps the choice):
+ * - `knots-blake2b`: Knots (BLAKE2b) Companion (github.com/paulscode/knots-blake2b-startos), the
+ *   default and the only node of every install from before 0.9.17:3; RPC host `rpc`, port 18443.
+ * - `bitcoind`: Bitcoin Knots under the standard Bitcoin id (Horizon's horizon-btc/knots-startos,
+ *   flavor #knots, as on the mempool.guide and Kilombino registries; Kilombino's flavor #kilombino);
+ *   RPC host `rpc`, port 8332 (with pruning on, a proxy answers there in front of bitcoind). Bitcoin
+ *   Core (the same id with no flavor) does not follow the BLAKE2b chain: its versions never satisfy
+ *   the dependency's range.
+ * Both keep their RPC cookie, `.cookie`, at the root of their 'main' volume.
+ */
+export const nodeIds = ['knots-blake2b', 'bitcoind'] as const
+export type NodeId = (typeof nodeIds)[number]
+export const defaultNodeId: NodeId = 'knots-blake2b'
+export const nodeRpc: Record<NodeId, { hostId: string; port: number }> = {
+  'knots-blake2b': { hostId: 'rpc', port: 18443 },
+  bitcoind: { hostId: 'rpc', port: 8332 },
+}
+export const nodeTitle: Record<NodeId, string> = {
+  'knots-blake2b': 'Bitcoin Knots (BLAKE2b) Companion',
+  bitcoind: 'Bitcoin Knots',
+}
+
+/**
+ * A file's read, retried while it is being written: a half-written JSON file throws SyntaxError
+ * for a moment.
+ */
+export async function settled<A>(read: () => Promise<A>): Promise<A> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await read()
+    } catch (e) {
+      if ((e as Error)?.name !== 'SyntaxError' || attempt >= 20) throw e
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+  }
+}
 
 /** Mountpoints in the coordinator's subcontainers. */
 export const mnt = {
@@ -54,13 +87,13 @@ export const lndGrpcBridge = (effects: T.Effects) =>
     })
     .const()
 
-/** Knots (BLAKE2b) Companion's RPC address on the bridge, `null` while it is absent. */
-export const nodeRpcBridge = (effects: T.Effects) =>
+/** The chosen node's RPC address on the bridge, `null` while it is absent. */
+export const nodeRpcBridge = (effects: T.Effects, packageId: NodeId) =>
   sdk.host
     .getBridgeAddress(effects, {
-      packageId: nodeId,
-      hostId: knotsRpcHostId,
-      internalPort: knotsRpcPort,
+      packageId,
+      hostId: nodeRpc[packageId].hostId,
+      internalPort: nodeRpc[packageId].port,
       ssl: false,
     })
     .const()
@@ -126,7 +159,7 @@ export const roblosatsEnv = {
   REWARD_WITHDRAW_COOLDOWN: '86400',
   REWARD_WITHDRAW_GLOBAL_DAILY_MAX: '500000',
   // On-chain escrow (optional, off by default; switched on from the app's page): the watch-only
-  // descriptor wallet (no private keys) the server keeps on Knots (BLAKE2b) to follow bond and
+  // descriptor wallet (no private keys) the server keeps on the Bitcoin node to follow bond and
   // deposit addresses. ESCROW_SECRET comes from secrets.env.
   ESCROW_WATCH_WALLET: 'roblosats-coordinator-escrow',
   // The node, through node-rpc.py (which signs each call with the node's cookie).

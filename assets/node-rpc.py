@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-# The Bitcoin node's RPC for the coordinator, on 127.0.0.1:8332: forwards each call to Knots
-# (BLAKE2b) Companion's RPC (NODE_RPC_UPSTREAM, its address on StartOS's bridge) with the node's
+# The Bitcoin node's RPC for the coordinator, on 127.0.0.1:8332: forwards each call to the RPC of
+# the node the Bitcoin Node action chose (Knots (BLAKE2b) Companion or Bitcoin Knots;
+# NODE_RPC_UPSTREAM, its address on StartOS's bridge) with the node's
 # current cookie, read again for every call, so a restart of the node (which writes a new cookie)
 # needs no restart here. Whatever user and password the caller sends are ignored. Only the
 # coordinator (address checks for on-chain payouts; with on-chain escrow, its watch-only wallet,
@@ -32,7 +33,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         if not UPSTREAM:
-            return self.reply(503, b'{"result":null,"error":{"code":-1,"message":"Knots (BLAKE2b) Companion is not installed"},"id":null}')
+            return self.reply(503, b'{"result":null,"error":{"code":-1,"message":"The Bitcoin node chosen in the Bitcoin Node action is not installed or not running"},"id":null}')
         try:
             with open(COOKIE) as f:
                 auth = base64.b64encode(f.read().strip().encode()).decode()

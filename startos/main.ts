@@ -1,6 +1,7 @@
 import { T } from '@start9labs/start-sdk'
 import { mkdir } from 'fs/promises'
 import { secretsEnv } from './fileModels/secrets.env'
+import { chosenNode } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
 import { current } from './versions/current'
@@ -9,7 +10,6 @@ import {
   lightningId,
   lndGrpcBridge,
   mnt,
-  nodeId,
   nodeRpcBridge,
   nostrPubkeyHex,
   ports,
@@ -45,7 +45,10 @@ export const main = sdk.setupMain(async ({ effects }) => {
   // Lightning Fork's gRPC on StartOS's bridge: null until its wallet is unlocked; main runs
   // again when it appears, and run.sh waits meanwhile. LND's certificate names the address.
   const lndGrpc = (await lndGrpcBridge(effects)) ?? ''
-  const nodeRpc = (await nodeRpcBridge(effects)) ?? ''
+  // The Bitcoin node the Bitcoin Node action chose (Knots (BLAKE2b) Companion by default): its RPC
+  // on the bridge and, below, its 'main' volume for the cookie. main runs again on a switch.
+  const nodeId = await chosenNode(effects)
+  const nodeRpc = (await nodeRpcBridge(effects, nodeId)) ?? ''
 
   const coordinatorMounts = sdk.Mounts.of()
     .mountAssets({ subpath: null, mountpoint: mnt.assets })

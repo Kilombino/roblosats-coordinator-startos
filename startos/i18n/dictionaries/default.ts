@@ -25,6 +25,12 @@ const dict = {
   'Nostr relay': 21,
   'The relay is running': 22,
   'The relay is not running': 23,
+  'Bitcoin Node': 24,
+  "Any Bitcoin Knots 29.4.3 or later on the BLAKE2b chain:\n- Bitcoin Knots (BLAKE2b) Companion: Paul Lamb's node for the BLAKE2b chain (package knots-blake2b).\n- Bitcoin Knots: Bitcoin Knots under the standard Bitcoin id (package bitcoind), version 29.4.3 or later, as on the mempool.guide and Kilombino registries. Bitcoin Core does not follow the BLAKE2b chain and is never accepted.\nThe one you choose must be installed and running on this server.": 25,
+  'Bitcoin Knots (BLAKE2b) Companion': 26,
+  'Bitcoin Knots': 27,
+  'Choose the Bitcoin node the coordinator uses': 28,
+  'With on-chain escrow on, switch nodes only when no on-chain order or bond is open: the new node does not follow the addresses the old one was watching.': 29,
 } as const
 
 /**
