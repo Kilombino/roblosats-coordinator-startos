@@ -177,11 +177,14 @@ export const main = sdk.setupMain(async ({ effects }) => {
     .addDaemon('postgres', {
       subcontainer: postgresSub,
       exec: {
-        command: sdk.useEntrypoint([
-          'postgres',
+        // A first start stopped halfway through initdb (main restarts once on a fresh
+        // install) leaves PG_VERSION without global/pg_control: the entrypoint then skips
+        // initdb and postgres can never start. Such a directory holds no data; clear it.
+        command: [
+          'sh',
           '-c',
-          'listen_addresses=127.0.0.1',
-        ]),
+          'D=/var/lib/postgresql/data; if [ -s "$D/PG_VERSION" ] && [ ! -f "$D/global/pg_control" ]; then echo "Clearing an unfinished database initialization"; find "$D" -mindepth 1 -delete; fi; exec docker-entrypoint.sh postgres -c listen_addresses=127.0.0.1',
+        ],
         env: {
           POSTGRES_USER: 'roblosats',
           POSTGRES_DB: 'roblosats',
