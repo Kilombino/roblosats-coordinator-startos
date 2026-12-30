@@ -18,7 +18,8 @@ export const manifest = setupManifest({
     roblosats: {
       source: {
         dockerTag:
-          'ghcr.io/kilombino/roblosats-coordinator:0.9.17-1@sha256:f9f03dbfe818cdfe83b9da77fa1572ee6f4ee134b2e48b6f4e0b4f11a9e6aec9',
+          // PUBLISH: pin the digest of the pushed 0.9.19 image
+          'ghcr.io/kilombino/roblosats-coordinator:0.9.19',
       },
       arch: ['x86_64', 'aarch64'],
     },

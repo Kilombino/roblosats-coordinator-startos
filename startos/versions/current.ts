@@ -1,29 +1,22 @@
 import { VersionInfo } from '@start9labs/start-sdk'
-import { storeJson } from '../fileModels/store.json'
 
 export const current = VersionInfo.of({
-  version: '0.9.17:4',
+  version: '0.9.19:0',
   releaseNotes: {
     en_US:
-      'The Bitcoin node is detected: by default (Bitcoin Node: Automatic) the coordinator uses whichever Bitcoin Knots 29.4.3 or later on the BLAKE2b chain is installed, Knots (BLAKE2b) Companion or Bitcoin Knots (bitcoind), with no action to run. With both installed it prefers the Companion, and it keeps the node in use while that stays installed. The Bitcoin Node action can still force one, and a node chosen there in 0.9.17:3 stays chosen. Bitcoin Core is never accepted. Same Roblosats 0.9.17-1; going back to 0.9.17:3 keeps the node in use.',
+      'Roblosats 0.9.19. Reward withdrawals can no longer get stuck: the server waits 90 s for a request (it waited 30 s, as long as the reward payment, and a slow payment was cut off with the robot\'s rewards taken out), the payment gives up waiting after 20 s, and every 5 minutes the coordinator asks the Lightning node how any unfinished withdrawal ended: paid, or the rewards go back to the robot, once. Malformed requests get a clear error instead of a server error, and dispute statements with the chat attached arrive exactly as written. No database migrations; going back to 0.9.17:4 is safe.',
     es_ES:
-      'El nodo Bitcoin se detecta: por defecto (Nodo Bitcoin: Automático) el coordinador usa el Bitcoin Knots 29.4.3 o posterior en la cadena BLAKE2b que esté instalado, Knots (BLAKE2b) Companion o Bitcoin Knots (bitcoind), sin ejecutar ninguna acción. Si están los dos prefiere el Companion, y mantiene el nodo en uso mientras siga instalado. La acción Nodo Bitcoin sigue pudiendo forzar uno, y el que se eligió ahí en 0.9.17:3 se mantiene. Bitcoin Core nunca vale. Mismo Roblosats 0.9.17-1; volver a 0.9.17:3 conserva el nodo en uso.',
+      'Roblosats 0.9.19. Las retiradas de recompensas ya no se quedan colgadas: el servidor espera 90 s por petición (esperaba 30 s, lo mismo que el pago de la recompensa, y un pago lento se cortaba con las recompensas del robot ya descontadas), el pago deja de esperar a los 20 s y cada 5 minutos el coordinador pregunta al nodo Lightning cómo acabó cada retirada pendiente: pagada, o las recompensas vuelven al robot, una sola vez. Las peticiones mal formadas reciben un error claro en vez de un error del servidor, y las declaraciones de disputa con el chat adjunto llegan tal cual. Sin migraciones de base de datos; volver a 0.9.17:4 es seguro.',
     de_DE:
-      'Der Bitcoin-Node wird erkannt: Standardmäßig (Bitcoin-Node: Automatisch) nutzt der Koordinator das installierte Bitcoin Knots 29.4.3 oder neuer auf der BLAKE2b-Chain, Knots (BLAKE2b) Companion oder Bitcoin Knots (bitcoind), ohne Aktion. Sind beide installiert, bevorzugt er den Companion und bleibt beim genutzten Node, solange er installiert ist. Die Aktion Bitcoin-Node kann weiterhin einen erzwingen; eine Wahl aus 0.9.17:3 bleibt. Bitcoin Core wird nie akzeptiert. Zurück zu 0.9.17:3 behält den genutzten Node.',
+      'Roblosats 0.9.19. Auszahlungen von Belohnungen bleiben nicht mehr hängen: Der Server wartet 90 s pro Anfrage, die Zahlung wartet höchstens 20 s, und alle 5 Minuten fragt der Koordinator den Lightning-Node, wie jede offene Auszahlung endete: bezahlt, oder die Belohnung geht einmal an den Roboter zurück. Fehlerhafte Anfragen erhalten einen klaren Fehler statt eines Serverfehlers. Keine Datenbankmigrationen; zurück zu 0.9.17:4 ist sicher.',
     pl_PL:
-      'Węzeł Bitcoin jest wykrywany: domyślnie (Węzeł Bitcoin: Automatycznie) koordynator używa zainstalowanego Bitcoin Knots 29.4.3 lub nowszego na łańcuchu BLAKE2b, Knots (BLAKE2b) Companion lub Bitcoin Knots (bitcoind), bez uruchamiania akcji. Gdy są oba, wybiera Companion i zostaje przy używanym węźle, dopóki jest zainstalowany. Akcja Węzeł Bitcoin nadal może wymusić jeden; wybór z 0.9.17:3 zostaje. Bitcoin Core nigdy nie jest akceptowany. Powrót do 0.9.17:3 zachowuje używany węzeł.',
+      'Roblosats 0.9.19. Wypłaty nagród już się nie zawieszają: serwer czeka 90 s na żądanie, płatność czeka najwyżej 20 s, a co 5 minut koordynator pyta węzeł Lightning, jak zakończyła się każda niedokończona wypłata: zapłacona albo nagroda wraca do robota, jeden raz. Błędne żądania dostają jasny błąd zamiast błędu serwera. Bez migracji bazy danych; powrót do 0.9.17:4 jest bezpieczny.',
     fr_FR:
-      "Le nœud Bitcoin est détecté : par défaut (Nœud Bitcoin : Automatique) le coordinateur utilise le Bitcoin Knots 29.4.3 ou ultérieur sur la chaîne BLAKE2b qui est installé, Knots (BLAKE2b) Companion ou Bitcoin Knots (bitcoind), sans action à lancer. Si les deux le sont, il préfère le Companion et garde le nœud utilisé tant qu'il reste installé. L'action Nœud Bitcoin peut toujours en imposer un ; un choix fait en 0.9.17:3 est conservé. Bitcoin Core n'est jamais accepté. Revenir à 0.9.17:3 garde le nœud utilisé.",
+      "Roblosats 0.9.19. Les retraits de récompenses ne restent plus bloqués : le serveur attend 90 s par requête, le paiement attend au plus 20 s, et toutes les 5 minutes le coordinateur demande au nœud Lightning comment chaque retrait inachevé s'est terminé : payé, ou la récompense revient au robot, une seule fois. Les requêtes malformées reçoivent une erreur claire au lieu d'une erreur serveur. Aucune migration de base de données ; revenir à 0.9.17:4 est sûr.",
   },
   migrations: {
-    // Nothing to move: a node chosen in 0.9.17:3 stays forced; without one the setting is
-    // Automatic (missing `node` reads as `auto`).
+    // Same settings and store as 0.9.17:4 (the new values come from utils.ts).
     up: async () => {},
-    // 0.9.17:3 knows no `auto` (it would read it as the Companion): pin the node in use.
-    down: async ({ effects }) => {
-      const s = await storeJson.read().once()
-      if (s && s.node === 'auto')
-        await storeJson.merge(effects, { node: s.lastNode ?? 'knots-blake2b' })
-    },
+    down: async () => {},
   },
 })

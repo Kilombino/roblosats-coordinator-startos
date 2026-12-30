@@ -247,6 +247,9 @@ export const main = sdk.setupMain(async ({ effects }) => {
           'gunicorn',
           '--bind',
           `127.0.0.1:${ports.gunicorn}`,
+          // 0.9.19: reward withdrawals are paid inside the request (REWARDS_TIMEOUT_SECONDS 20)
+          '--timeout',
+          '90',
           '--max-requests',
           '1000',
           '--max-requests-jitter',
